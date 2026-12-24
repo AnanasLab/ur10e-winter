@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сдача проекта · Winter UR10e</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f7;color:#152f3d;font:16px/1.55 system-ui,sans-serif}
+header{background:#102c3b;color:white}
+nav,main{max-width:1072px;margin:auto;padding:0 28px}
+nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav{height:74px;font-size:14px}
+.brand{font:bold 19px monospace;letter-spacing:1px}
+.brand b{color:#77f2cf}
+nav span:last-child{color:#b4d2de}
+main{padding-top:48px;padding-bottom:60px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(34px,5vw,50px);letter-spacing:-.04em;line-height:1.13}
+h2{font-size:20px;letter-spacing:-.02em}
+p,small,dt,footer{color:#526976}
+p{margin-top:10px}
+section{display:grid;grid-template-columns:1fr 1.15fr;gap:22px;margin:32px 0 24px}
+article{min-width:0;background:white;border:1px solid #d5e0e5;border-radius:20px;padding:26px}
+h2 span{color:#00725e;font:600 16px monospace;margin-right:10px}
+pre{margin:18px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere;background:#102c3b;color:#b1f3de;padding:20px;border-radius:12px;font:14px/1.65 monospace}
+button,.pick{font:600 15px system-ui;cursor:pointer;border:none;border-radius:10px}
+button{color:white;background:#00705c;padding:14px 20px;width:100%}
+button:disabled{background:#e5ecee;color:#60737d;cursor:default}
+button:not(:disabled):hover{background:#065343}
+#copy{width:auto;color:#006e59;padding:10px;background:#def6eb}
+.pick{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;border:2px dashed #98b3ba;background:#f6fafb;min-height:155px;margin:20px 0 14px;padding:18px;overflow-wrap:anywhere}
+.pick:hover,.pick:focus-within,.pick.over{background:#e4fcf5;border-color:#00705c}
+.pick input{position:absolute;width:1px;height:1px;opacity:0}
+.pick small{font-weight:400}
+svg{color:#00705c}
+#msg{font-weight:600;color:#00705c}
+#msg:empty{margin:0}
+#msg.error{color:#a53624}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px;margin-bottom:0}
+dl:empty{display:none}
+dd{margin:0;overflow-wrap:anywhere}
+footer{font-size:14px;max-width:850px}
+@media(max-width:800px){section{grid-template-columns:1fr}nav,main{padding-left:16px;padding-right:16px}article{padding:18px}main{padding-top:28px}nav{font-size:12px}.brand{font-size:16px}}
+</style>
+<header><nav><span class="brand"><b>✳</b> WINTER / UR10e</span><span>Кабинет участника</span></nav></header>
+<main>
+<h1>Сдача проекта</h1>
+<p>Загрузите решение команды. После проверки получите идентификатор версии.</p>
+<section>
+<article>
+<h2><span>01</span>Соберите архив</h2>
+<p>Пример для задачи «Кольцо». Запустите команду в каталоге Winter, заменив папку, название команды и точку входа.</p>
+<pre id="cmd">python3 -m service.projects examples/projects/async solution.zip \
+  --team Aurora --task ring \
+  --entry main.py:run --mode async</pre>
+<div class="row"><small>Python 3 · CPU · 3 ГиБ</small><button id="copy">Копировать</button></div>
+<p>Сборщик включит код и веса из папки проекта. В <code>winter.json</code> он запишет версии библиотек, список камер и контрольные суммы.</p>
+</article>
+<article>
+<h2><span>02</span>Отправьте решение</h2>
+<label class="pick" id="drop">
+<input type="file" id="file" accept=".zip,application/zip">
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21V4M9 11l7-7 7 7M4 20v6a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2v-6"/></svg>
+<span id="label">Выберите ZIP или перетащите его сюда</span>
+<small id="hint">Один архив до 128 МиБ</small></label>
+<button id="send" disabled>Проверить и отправить</button>
+<div role="status"><p id="msg"></p><dl id="details"></dl></div>
+</article>
+</section>
+<footer>Приёмник сохраняет архив локально. Отправка не запускает код команды и не расходует попытки. В рейтинг идут только зачётные прогоны на реальной руке.</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let file, busy = false;
+function message(s,err=false){$('msg').textContent=s;$('msg').className=err?'error':'';}
+function select(files){
+  if(busy)return;
+  file=null;
+  $('details').replaceChildren();message('');
+  $('send').disabled=true;
+  $('label').textContent='Выберите ZIP или перетащите его сюда';
+  $('hint').textContent='Один архив до 128 МиБ';
+  if(files.length!==1||!files[0].name.toLowerCase().endsWith('.zip'))return message('Выберите один архив ZIP.',true);
+  if(!files[0].size||files[0].size>128*1024**2)return message('Нужен непустой архив до 128 МиБ.',true);
+  file=files[0];
+  $('label').textContent=file.name;
+  $('hint').textContent=(file.size/1048576).toFixed(3)+' МиБ · Изменить файл';
+  $('send').disabled=false;
+}
+$('file').onchange=e=>{select(e.target.files);e.target.value='';};
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over');};
+$('drop').ondragleave=()=>$('drop').classList.remove('over');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');select(e.dataTransfer.files);};
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('cmd').textContent);$('copy').textContent='Скопировано';}
+  catch{$('copy').textContent='Скопируйте вручную';}
+  setTimeout(()=>$('copy').textContent='Копировать',2200);
+};
+$('send').onclick=async()=>{
+  if(!file||busy)return;
+  busy=true;$('file').disabled=$('send').disabled=true;
+  message('Проверяем состав и контрольные суммы…');
+  try{
+    const r=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/zip'},body:file});
+    const result=await r.json();
+    if(!r.ok){message(result.error,true);$('send').disabled=false;return;}
+    message(result.created?'Версия принята':'Эта версия уже принята');
+    for(const [k,v] of [['Команда',result.team],['Задача',result.task],['Вход',result.entry+' · '+result.mode],
+      ['Камеры',result.cameras.join(', ')||'—'],['Файлов',result.files+' · Весов моделей — '+result.weights],['SHA-256',result.sha256]]){
+      const dt=document.createElement('dt'),dd=document.createElement('dd');
+      dt.textContent=k;dd.textContent=v;$('details').append(dt,dd);
+    }
+    file=null;
+  }catch{message('Нет ответа от приёмника. Проверьте ссылку и повторите отправку.',true);$('send').disabled=false;}
+  finally{busy=false;$('file').disabled=false;}
+};
+</script>
+</html>

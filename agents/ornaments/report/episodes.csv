@@ -1,0 +1,6 @@
+seed,status,score,maximum,outcome,star,balls,total_balls,no_lift,no_joint,interrupted,score_time_s,stop_s,wall_s,policy_p99_ms,policy_max_ms,missed,blocked,unwanted,decisions,rejected,timeouts,elapsed_p99_ms,elapsed_max_ms,wire_contacts,other_unwanted_pairs,image_age_p99_ms,final_width_mm,moves,star_s,arm_s,combined,geometry_arm,geometry_jaw_at_arrival,longest_leg_s,legs_over_6s,front_slots,far_slots,excluded_slots,slot_ids
+760,finished,6,7,partial,1,3,4,0,0,1,156.402,169.28,272.17,42.84,89.2,0,0,8,2533,0,0,42.84,89.2,8,,136.0,75.0,139,56.6,478.3,0,0,0,27.1,20,4,1,2,2;4;5;7;8;13;14
+761,finished,8,11,partial,1,5,8,2,0,1,256.488,257.288,443.61,43.76,87.52,0,0,90,3844,0,0,43.76,87.52,90,,136.0,75.0,211,47.7,738.0,0,0,0,35.2,35,5,4,1,1;2;4;7;8;9;10;11;12;15
+762,finished,8,9,partial,1,5,6,1,0,0,231.752,232.008,381.95,42.58,88.39,0,0,7,3471,0,0,42.58,88.39,0,ball2/guard_far:7,136.0,75.0,193,38.8,687.2,0,0,0,35.2,32,4,1,1,0;2;5;7;8;14
+763,finished,11,13,partial,1,8,10,1,1,0,379.03,380.48,701.77,44.75,93.59,0,0,42,5694,0,0,44.75,93.59,38,Clear_span_robot/ball9:4,136.0,75.0,315,48.4,1124.8,0,1,0,35.2,49,6,4,3,0;2;4;5;6;7;8;10;11;12;13;14;15
+764,finished,4,11,partial,1,1,8,6,1,0,46.756,75.216,134.72,43.44,72.81,0,0,3,1128,0,0,43.44,72.81,0,Clear_span_robot/ball6:2;Clear_span_robot/ball7:1,136.0,75.0,63,38.4,159.6,0,0,0,26.5,6,4,4,3,0;3;4;5;7;8;10;11;13;14;15

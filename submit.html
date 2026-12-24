@@ -1,0 +1,43 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sorbonne · Решение участника</title>
+<style>
+*{box-sizing:border-box}body{background:#eef2f4;color:#172930;font:16px/1.5 system-ui;margin:0}main{max-width:870px;padding:36px 22px;margin:auto}header{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#37535e}b{letter-spacing:1.8px;color:#1d6459}h1{font-size:clamp(30px,4vw,44px);letter-spacing:-1.3px;margin:26px 0 4px}p{margin:4px 0 15px;color:#475e68}form,details{border:1px solid #dbe2e5;background:white;border-radius:18px;padding:23px;margin:20px 0}section{display:grid;grid-template-columns:1fr 1fr;gap:18px}label{font-weight:600;display:block;font-size:15px}select,input,button{font:inherit;display:block;width:100%;border-radius:9px;margin:7px 0 12px;padding:12px;border:1px solid #b9cbd1;background:white;color:inherit}input[type=file]{border:1px dashed #819fa6;background:#f4f8f8}input::file-selector-button{border:0;border-radius:6px;background:#d8e9e7;color:#124a47;padding:8px;margin-right:10px}button{cursor:pointer;background:#116453;color:white;font-weight:650;border:none;padding:15px;margin:18px 0 0}button:hover{background:#0b5042}button:disabled{opacity:.5}small,output{display:block;color:#47606b;margin-top:10px}output{font-weight:600;overflow-wrap:anywhere}summary{cursor:pointer;font-weight:650}pre{white-space:pre-wrap;background:#182f38;color:#effcfc;border-radius:10px;padding:18px}a{color:#146659}@media(max-width:620px){section{display:block}main{padding:18px}form,details{padding:16px}header{flex-wrap:wrap}}
+</style><main><header><b>SORBONNE / ROBOTICS</b><span>UR10e · Robotiq 2F-140</span></header>
+<h1>Решение участника</h1><p id="intro"></p>
+<form id="entry"><section><label>Название команды<input id="team" required maxlength="64" placeholder="Введите название" autocomplete="organization"></label><label>Среда<select id="task"><option value="ornaments">Ёлка с шарами и звездой</option><option value="snowmen">Сборка снеговиков</option><option value="gifts">Подарки · оба режима</option><option value="ring">Подарки в кольцо</option><option value="tree">Подарки под ёлку</option></select></label></section>
+<p id="desc"></p><label>Файл с функцией <code>policy(obs)</code><input id="solution" type="file" required accept=".py"></label>
+<small>Один файл Python 3.12 в UTF-8. Доступны NumPy, SciPy, OpenCV и Pillow. Размер заявки до 1 МиБ.</small><button id="send"></button><output id="result" aria-live="polite"></output></form>
+<details><summary>Входные данные и пример решения</summary><p>Физика работает на 500 Гц. Политика вызывается до 15 раз в секунду. На ответ отводится 250 мс, на попытку — 420 секунд модельного времени. Опоздавший ответ пропускается, остаётся предыдущая цель. Исключение завершает попытку с проверкой собранного. Сохраните сборки ещё две секунды после остановки.</p>
+<p>В <code>obs["images"]</code> приходят RGB-кадры wrist, shoulder_down, left и right. Углы и скорости суставов в <code>q</code> и <code>dq</code>, ширина раскрытия в метрах в <code>gripper_width</code>. Для проекции используйте <code>q_image</code> и <code>time - image_age</code>.</p>
+<pre id="example">def policy(obs):
+    if obs["time"] >= 0.5:
+        return {"finish": True}
+    return obs["q"], 0.06
+</pre><p>Пример слегка раскрывает захват и завершает попытку. Очков за это нет.</p><a id="sample" download="policy.py">Скачать пример</a></details>
+<script>
+const $=id=>document.getElementById(id), online=/^https?:$/.test(location.protocol)&&/^\/[\w-]{32}$/.test(location.pathname);
+$('sample').href=URL.createObjectURL(new Blob([$('example').textContent]));
+$('intro').textContent=online?'Выберите среду и отправьте решение организатору на проверку.':'Выберите среду, скачайте заявку и передайте полученный JSON организатору. Страница работает локально.';
+$('send').textContent=online?'Отправить на проверку':'Скачать заявку';
+const desc={ornaments:'Подвесьте 3–10 шаров Ø50–80 мм по одному очку и наденьте звезду на верхушку за три очка. Красные шары Ø80 мм имеют белое крепление. У остальных шаров и на ветках крепления красные. Шары лежат креплением вниз. Звезда стоит в случайном месте. На ёлке до трёх дополнительных мест. Притяжение к грипперу отключено.',snowmen:'Соберите 1–5 снеговиков из разбросанных белых деталей. Выравнивание лица, пуговиц и снежинки оценивается отдельно.',gifts:'Семь подарков. Цель зависит от раскладки.',ring:'Расположите подарки внутри кольца.',tree:'Уложите семь подарков под ёлку. Центр каждого подарка должен оказаться не дальше 15 см от оси ствола и не выше 12 см от основания. Падение ёлки обнуляет результат.'};
+function change(){$('desc').textContent=desc[$('task').value];$('result').textContent=''}
+$('entry').oninput=change;change();
+$('entry').onsubmit=async e=>{
+ e.preventDefault();$('send').disabled=true;
+ try{
+ const file=$('solution').files[0],task=$('task').value,team=$('team').value.trim();
+ if(!team||!file||!file.name.endsWith('.py')||file.size>1048576)throw Error('Проверьте название и файл .py до 1 МиБ.');
+ const code=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+ if(!code.trim()||code.includes('\0'))throw Error('Файл пуст или содержит недопустимые символы.');
+ const body=JSON.stringify({format:'sorbonne-policy-v1',task,team,code});
+ if(new Blob([body]).size>1048576)throw Error('Заявка превышает 1 МиБ.');
+ if(online){
+ const res=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body});
+ if(!res.ok)throw Error('Сервер отклонил заявку.');
+ $('result').textContent='Заявка принята. Номер '+await res.text();
+ }else{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'application/json'}));a.download=task+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);$('result').textContent='Передайте организатору файл '+a.download+'. Автоматической отправки нет.';
+ }
+ }catch(err){$('result').textContent=err.message}finally{$('send').disabled=false}
+};
+</script></main></html>

@@ -1,0 +1,9 @@
+seed,score,maximum,status,outcome,simulated_stop_s,max_tree_tilt_deg,tree_fell_s,succeeded,commands,inferred_pushes,counted,gift1,gift2,gift3,gift4,gift5,gift6,gift7
+1050840,4,7,finished,partial,274.064,1.172142,,8,8,5,gift3 gift4 gift6 gift7,outside,outside,counted,counted,outside,counted,counted
+536883,4,7,finished,partial,251.472,1.144247,,7,7,4,gift1 gift2 gift4 gift6,counted,counted,outside,counted,outside,counted,outside
+4497879,3,7,finished,partial,237.776,1.191027,,7,7,4,gift1 gift5 gift7,counted,outside,outside,outside,counted,outside,counted
+8349297,2,7,finished,partial,183.24,1.138269,,6,6,3,gift2 gift4,outside,counted,outside,counted,outside,outside,outside
+4768011,3,7,finished,partial,311.24,1.139339,,9,9,6,gift4 gift5 gift6,outside,outside,outside,counted,counted,counted,outside
+1570868,5,7,finished,partial,367.472,1.413084,,10,10,7,gift1 gift2 gift4 gift5 gift6,counted,counted,outside,counted,counted,counted,outside
+2927561,3,7,finished,partial,167.2,1.136458,,6,6,3,gift1 gift3 gift7,counted,outside,counted,outside,outside,outside,counted
+2042707,3,7,finished,partial,165.072,1.148836,,6,6,3,gift1 gift4 gift5,counted,outside,outside,counted,counted,outside,outside

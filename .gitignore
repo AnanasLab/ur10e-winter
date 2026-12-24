@@ -1,0 +1,26 @@
+runs/
+scene/cache/
+scene/logs/
+__pycache__/
+*/__pycache__/
+*.pyc
+*.pyo
+*.so
+*.part
+.venv/
+
+# Local Twin assets restored from assets.sha256 by prepare_assets.py.
+/scene/artifacts/*
+!/scene/artifacts/extrinsics.json
+!/scene/artifacts/pieces.json
+!/scene/artifacts/rig.json
+!/scene/artifacts/robot.json
+!/scene/artifacts/scene.json
+!/scene/artifacts/stand.json
+!/scene/artifacts/table.json
+!/scene/artifacts/leap/
+/scene/artifacts/leap/*
+!/scene/artifacts/leap/collisions.json
+/scene/configs/
+/scene/data/
+/scene/source/

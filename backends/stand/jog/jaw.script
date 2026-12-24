@@ -1,0 +1,121 @@
+  global jaw_exit = False
+  global jaw_fault = 0
+  global jaw_busy = False
+  thread service_jaw():
+    local seq = 0
+    local beat = 0
+    local phase = 1
+    local steps = 0
+    local stable = 0
+    local closing = False
+    local goal = 0
+    local prev = 0
+    local configured = False
+    local was_idle = False
+    local opened = socket_open("127.0.0.1",63352,"wj")
+    if not opened:
+      jaw_fault = 1
+    end
+    while opened and not jaw_exit and jaw_fault==0:
+      local p = socket_get_var("POS","wj")
+      local o = socket_get_var("OBJ","wj")
+      local g = socket_get_var("GTO","wj")
+      local c = socket_get_var("COU","wj")
+      local ref = socket_get_var("PRE","wj")
+      local active = socket_get_var("ACT","wj")==1 and socket_get_var("STA","wj")==3
+      local flt = socket_get_var("FLT","wj")
+      local cmd = read_input_integer_register(26)
+      if flt<0 or flt>255:
+        jaw_fault = 2
+      elif flt!=0:
+        jaw_fault = 1000+flt
+      elif not active:
+        jaw_fault = 3
+      elif p<0 or p>255 or o<0 or o>3 or c<0 or c>255 or ref<0 or ref>255 or g<0 or g>1:
+        jaw_fault = 4
+      elif jaw_busy:
+        steps = steps+1
+        # On an idle to active transition, the first GET can still be
+        # the previous idle snapshot. Re-read GTO once in this same poll.
+        # Never resend POS/GTO, wait another cycle, or retry a lost GTO.
+        if was_idle and steps==1 and g==0 and o==0 and c==0 and p==prev and cmd==seq and (ref==prev or ref==goal):
+          g = socket_get_var("GTO","wj")
+        end
+        if steps>120:
+          jaw_fault = 5
+        elif g!=1:
+          if steps==1:
+            jaw_fault = 6
+          else:
+            jaw_fault = 7
+          end
+        elif o==1:
+          jaw_fault = 8
+        elif cmd!=seq:
+          jaw_fault = 9
+        elif socket_get_var("SPE","wj")!=12 or socket_get_var("FOR","wj")!=0:
+          jaw_fault = 10
+        elif ref==goal and steps>=3 and ((o==3 and norm(p-goal)<=5) or (o==2 and closing)):
+          stable = stable+1
+          if stable>=3:
+            jaw_busy = False
+            phase = 3
+          end
+        else:
+          stable = 0
+        end
+      elif cmd!=seq and cmd>0:
+        goal = read_input_integer_register(27)
+        prev = read_input_integer_register(28)
+        closing = goal>prev
+        local allowed = o==3 or (g==0 and c==0 and o==0) or (g==1 and o==2 and goal<prev)
+        if not allowed or norm(p-prev)>2 or norm(goal-prev)>45 or goal<0 or goal>255:
+          jaw_fault = 11
+        else:
+          was_idle = g==0 and c==0 and o==0
+          if not configured:
+            socket_set_var("SPE",12,"wj")
+            socket_set_var("FOR",0,"wj")
+            sleep(0.13)
+          end
+          configured = socket_get_var("SPE","wj")==12 and socket_get_var("FOR","wj")==0
+          flt = socket_get_var("FLT","wj")
+          if flt<0 or flt>255:
+            jaw_fault = 2
+          elif flt!=0:
+            jaw_fault = 1000+flt
+          elif not configured:
+            jaw_fault = 12
+          elif norm(socket_get_var("POS","wj")-prev)>2:
+            jaw_fault = 13
+          elif not jaw_exit and read_input_integer_register(25)==0 and read_input_integer_register(26)==cmd:
+            seq = cmd
+            steps = 0
+            stable = 0
+            phase = 2
+            jaw_busy = True
+            socket_set_var("POS",goal,"wj")
+            socket_set_var("GTO",1,"wj")
+          end
+        end
+      end
+      beat = beat+1
+      enter_critical
+      write_output_integer_register(26,seq)
+      write_output_integer_register(27,p)
+      write_output_integer_register(28,o)
+      write_output_integer_register(29,phase)
+      write_output_integer_register(30,beat)
+      exit_critical
+      sleep(0.04)
+    end
+    if opened:
+      if jaw_busy:
+        socket_set_var("GTO",0,"wj")
+      end
+      socket_close("wj")
+    end
+  end
+  write_output_integer_register(29,0)
+  write_output_integer_register(30,0)
+  local jaw_worker = run service_jaw()

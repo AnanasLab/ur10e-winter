@@ -1,0 +1,8 @@
+{"mode": "ornaments", "offset_mm": 0, "initial": ["ball0", "ball1", "ball2"], "kept": ["ball0", "ball1", "ball2"], "events": 3}
+{"mode": "ornaments", "offset_mm": 2, "initial": ["ball0", "ball1", "ball2"], "kept": ["ball0", "ball1", "ball2"], "events": 3}
+{"mode": "ornaments", "offset_mm": 3, "initial": ["ball0", "ball1", "ball2"], "kept": ["ball0", "ball1", "ball2"], "events": 3}
+{"mode": "ornaments", "offset_mm": 6, "initial": ["ball2"], "kept": ["ball2"], "events": 1}
+{"mode": "snowmen", "offset_mm": 0, "initial": ["base0", "base1", "base2"], "kept": ["base0", "base1", "base2"], "events": 3}
+{"mode": "snowmen", "offset_mm": 2, "initial": ["base0", "base1", "base2"], "kept": ["base0", "base1", "base2"], "events": 3}
+{"mode": "snowmen", "offset_mm": 3, "initial": ["base0", "base1", "base2"], "kept": ["base0", "base1", "base2"], "events": 3}
+{"mode": "snowmen", "offset_mm": 6, "initial": [], "kept": [], "events": 0}

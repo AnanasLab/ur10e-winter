@@ -1,0 +1,4 @@
+ring 240 ['dq', 'gripper_width', 'image', 'image_age', 'images', 'motion_blocked', 'q', 'q_image', 'time'] 76d25e5fd365eb6267dc6ee1160e2afdad1640346e9e9f96bbfc445e916a2dfe
+tree 240 ['dq', 'gripper_width', 'image', 'image_age', 'images', 'motion_blocked', 'q', 'q_image', 'time'] 76d25e5fd365eb6267dc6ee1160e2afdad1640346e9e9f96bbfc445e916a2dfe
+ornaments 240 ['dq', 'gripper_width', 'image', 'image_age', 'images', 'motion_blocked', 'q', 'q_image', 'time'] 76d25e5fd365eb6267dc6ee1160e2afdad1640346e9e9f96bbfc445e916a2dfe
+snowmen 240 ['dq', 'gripper_width', 'image', 'image_age', 'images', 'motion_blocked', 'q', 'q_image', 'time'] 76d25e5fd365eb6267dc6ee1160e2afdad1640346e9e9f96bbfc445e916a2dfe

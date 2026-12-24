@@ -1,0 +1,171 @@
+"""Operator feedback. The session journal retains the full numerical records."""
+
+import sys
+import json
+
+JSON = False
+STREAM = sys.stdout
+NAMES = {"ring": "Круг", "tree": "Ёлка", None: "Цель не видна"}
+FORMS = {"box": "коробка", "round": "цилиндр", "contour": "фигурный"}
+CAMERAS = {"wrist": "запястье", "shoulder_down": "плечо", "left": "слева", "right": "справа"}
+
+
+def mm(x):
+    return str(round(1000 * x))
+
+
+def dims(x):
+    return " × ".join(mm(y) for y in x)
+
+
+def point(x):
+    return "(" + ", ".join(mm(y) for y in x) + ")"
+
+
+def send(s):
+    print(s, file=STREAM, flush=True)
+
+
+def say(event, **d):
+    if JSON:
+        send(json.dumps(dict(event=event, **d), default=lambda x: x.tolist(), ensure_ascii=False))
+        return
+    mode = NAMES.get(d.get("mode"), "")
+    if event == "driver":
+        send("Драйвер    " + d["path"])
+        send(f"Пальцы     {d['registers']} значений раскрытия в таблице привода")
+    elif event == "calibration":
+        send(
+            f"Геометрия  {d['samples']} точек    расхождение TCP {d['position_mm']:.4f} мм    пальцы {d['aperture_mm']:.4f} мм"
+        )
+    elif event == "compiled":
+        seconds = sum(b["seconds"] for b in d["blocks"])
+        send(
+            f"Программа  {len(d['blocks'])} блока    {seconds:.1f} с движения    {d['total_bytes']} байт"
+        )
+    elif event == "checked":
+        send(
+            f"{mode:<10} {len(d['cameras'])} камеры    {d['detected']} подарков    выбран захват {mm(d['plan']['aperture'])} мм\n"
+        )
+    elif event == "checked_all":
+        send("Проверка пройдена. Подключения к роботу и движения не было.")
+    elif event == "activate":
+        send("Активирую захват. Пальцы могут двигаться.")
+    elif event == "open_transit":
+        send("Обхожу препятствие с раскрытыми пальцами.")
+    elif event == "combine_views":
+        send("Уточняю крону по свежим кадрам.")
+    elif event == "repeat_goal":
+        send("Проверяю смещение ёлки на " + mm(d["shift"]) + " мм по следующему кадру.")
+    elif event == "recording":
+        send(f"Запись видео    {len(d['cameras'])} из 4 камер    {d['path']}")
+    elif event == "recorded":
+        for name, stats in d["streams"].items():
+            if "error" in stats:
+                send(f"Ошибка записи {name}    {stats['error']}")
+            else:
+                send(f"{name}.mp4    кадров {stats['frames']}    пропусков {stats['missing']}    повторов {stats['repeated']}")
+    elif event == "directory":
+        send("Журнал     " + str(d["path"]))
+    elif event == "snapshot":
+        rates = d["rates"]
+        send(
+            "Камеры     "
+            + "    ".join(f"{CAMERAS.get(k, k)} {rates.get(k, 0):.1f} Гц" for k in d["views"])
+        )
+        if d["errors"]:
+            send("Пропущены  " + str(d["errors"]))
+        if d.get("skew_ms") is not None:
+            send(f"Съёмка     разброс времени экспозиций {d['skew_ms']:.1f} мс")
+        if d.get("brightness"):
+            send(
+                "Яркость    "
+                + "    ".join(f"{CAMERAS.get(k, k)} {v}/255" for k, v in d["brightness"].items())
+            )
+        if d.get("telemetry") == "received":
+            send(
+                f"Контроллер RTDE    режим {d['mode']}    normal={d['normal']}    max |dq| {d['max_dq']:.4f} рад/с"
+            )
+        elif d.get("telemetry") != "not_requested":
+            send("RTDE       нет измерения суставов. " + str(d["telemetry"]))
+        if d.get("q") is None:
+            send("Проекция  используются только неподвижные камеры с известной позой.")
+    elif event == "observation":
+        send("Кадры      " + d["path"])
+        g = d.get("goal")
+        send(
+            f"Распознано {len(d['objects'])} подарков по {len(d['views'])} ракурсам за {d['seconds']:.2f} с"
+        )
+        if g:
+            send("Цель       " + NAMES[g["mode"]] + "    центр " + point(g["xy"]) + " мм")
+            if g.get("canopy"):
+                send(
+                    "Крона      радиус "
+                    + mm(g["canopy"])
+                    + " мм    просвет "
+                    + mm(g["clearance"])
+                    + " мм"
+                )
+        else:
+            send("Цель       пока не видна")
+        for j, o in enumerate(d["objects"], 1):
+            send(
+                f"  {j:>2}  {FORMS[o['form']]:<10} {point(o['xy']):<16} {dims([*o['dimensions'], o['z']])} мм    ракурсов {o['views']}"
+            )
+    elif event in ("plan", "preview"):
+        if d.get("ready") is False:
+            send("План       " + str(d.get("reason") or d.get("issues") or "нет траектории"))
+            return
+        if event == "preview":
+            send("Расчёт без движения. Поза " + d["pose"] + ".")
+            send(
+                f"Стартовое раскрытие {mm(d['assumed_width'])} мм по допущению. Движение займёт около {d['programmed_seconds']:.1f} с без учёта работы пальцев."
+            )
+        else:
+            send(f"Попытка {d['move']}    {d['seconds']:.1f} с движения")
+        send(
+            f"Перенос    {point(d['src'])} → {point(d['dest'])} мм    опора {mm(d['z'])} мм    хват {mm(d['aperture'])} мм"
+        )
+        if d.get("staging"):
+            send("Промежуточная укладка для перехвата.")
+    elif event == "cameras":
+        send("Камеры     " + ", ".join(CAMERAS.get(k, k) for k in d["available"]))
+        if d.get("errors"):
+            send("Пропущены  " + str(d["errors"]))
+    elif event == "view":
+        send(
+            f"{mode}    видно {d['n']}    в зоне по оценке {d['placed']}    ракурсов {len(d['cameras'])}    {d['seconds']:.2f} с"
+        )
+    elif event == "motion":
+        title = {"fetch": "Подход", "deliver": "Перенос", "withdraw": "Отход", "recover": "Возврат"}.get(
+            d["phase"], d["phase"]
+        )
+        send(f"  {title:<10} {d['seconds']:.1f} с")
+    elif event == "end":
+        send(
+            f"Завершено. Попыток {d['moves']}, в зоне по оценке {d['estimated']}. Скрыто в последнем кадре {len(d['hidden'])}."
+        )
+    elif event == "budget":
+        send(f"Осталось {d['remaining']:.1f} с. Следующий перенос не укладывается в лимит.")
+    elif event == "waiting_for_frames":
+        send("Ожидание свежих кадров.")
+    elif event == "not_ready":
+        send(d["issue"])
+    elif event == "viewpoint":
+        send("Смена точки обзора.")
+    elif event == "restored":
+        send("Пальцы удерживают подарок. Продолжаю с измеренной позы.")
+    elif event == "exit_gap":
+        send(f"Хват шире ожидаемого. Для выхода пальцев оставляю {mm(d['adjusted'] - d['contact'])} мм.")
+    elif event == "early_slip":
+        send("Подарок сдвинулся в начале подъёма. Освобождаю над исходной опорой.")
+    elif event == "released":
+        send("Пальцы разжаты. Обновляю сцену.")
+    elif event == "miss":
+        send("Предмет не удержан. Повторное наблюдение.")
+    elif event == "reobserve":
+        send("Ищу другой подход. " + str(d["cause"][:2]))
+    elif event == "alternative":
+        send("Пробую другую траекторию. " + str(d["reason"]))
+    elif event == "stop":
+        send("Статус остановки  " + str(d["status"]))

@@ -1,0 +1,8 @@
+ornaments 10 True 10 None {} 10
+ornaments 10 False 0 None {'ball0': ['cap_not_docked'], 'ball1': ['cap_not_docked'], 'ball2': ['cap_not_docked'], 'ball3': ['cap_not_docked'], 'ball4': ['cap_not_docked'], 'ball5': ['cap_not_docked'], 'ball6': ['cap_not_docked'], 'ball7': ['cap_not_docked'], 'ball8': ['cap_not_docked'], 'ball9': ['cap_not_docked']} 0
+snowmen 5 True 5 1.0 {} 5
+snowmen 5 False 0 None {'base0': ['incomplete'], 'base1': ['incomplete'], 'base2': ['incomplete'], 'base3': ['incomplete'], 'base4': ['incomplete']} 0
+ornaments 3 True 3 None {} 3
+ornaments 3 False 0 None {'ball0': ['cap_not_docked'], 'ball1': ['cap_not_docked'], 'ball2': ['cap_not_docked']} 0
+snowmen 1 True 1 1.0 {} 1
+snowmen 1 False 0 None {'base0': ['incomplete']} 0

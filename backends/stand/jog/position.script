@@ -1,0 +1,58 @@
+def sorbonne_reference():
+  # JAW_START
+  local n = read_input_integer_register(24)
+  local src = get_actual_joint_positions()
+  local stale = 0
+  local reason = 0
+  write_output_float_register(24,0.0)
+  servoj(src,0,0,t=0.5,lookahead_time=@LOOKAHEAD@,gain=300)
+  write_output_integer_register(24,n)
+  write_output_integer_register(25,1)
+  while reason == 0:
+    local k = read_input_integer_register(24)
+    local speed = get_actual_tcp_speed()
+    local actual = norm([speed[0],speed[1],speed[2]])
+    # JAW_CHECK
+    if actual > @TCP_SPEED@:
+      write_output_float_register(24,actual)
+      reason = 5
+    elif read_input_integer_register(25) != 0:
+      reason = 2
+    elif k == n:
+      stale = stale + 1
+      if stale >= 12:
+        reason = 3
+      else:
+        servoj(src,0,0,t=0.002,lookahead_time=@LOOKAHEAD@,gain=300)
+      end
+    elif k != n+1:
+      reason = 4
+    else:
+      local dest = [read_input_float_register(24),read_input_float_register(25),read_input_float_register(26),read_input_float_register(27),read_input_float_register(28),read_input_float_register(29)]
+      local step_fault = False
+      local axis_index = 0
+      while axis_index < 6:
+        if norm(dest[axis_index]-src[axis_index]) > @JOINT_STEP@:
+          step_fault = True
+        end
+        axis_index = axis_index+1
+      end
+      if step_fault or norm(dest-get_actual_joint_positions()) > 0.05:
+        reason = 4
+      else:
+        n = k
+        stale = 0
+        write_output_integer_register(24,n)
+        local delta = (dest-src)*0.25
+        servoj(src+delta,0,0,t=0.002,lookahead_time=@LOOKAHEAD@,gain=300)
+        servoj(src+delta*2,0,0,t=0.002,lookahead_time=@LOOKAHEAD@,gain=300)
+        servoj(src+delta*3,0,0,t=0.002,lookahead_time=@LOOKAHEAD@,gain=300)
+        servoj(dest,0,0,t=0.002,lookahead_time=@LOOKAHEAD@,gain=300)
+        src = dest
+      end
+    end
+  end
+  stopj(@BRAKE@)
+  # JAW_STOP
+  write_output_integer_register(25,reason)
+end

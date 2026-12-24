@@ -1,0 +1,146 @@
+"""Multi-view geometry. Distances in table coordinates, colours in RGB."""
+import numpy as np
+import cv2
+from sorbonne.model import table_pose, RIG
+from functools import lru_cache
+
+@lru_cache(maxsize=8)
+def rectify(name, shape, params):
+    k=np.array(params).reshape(3,3)
+    return cv2.initUndistortRectifyMap(k,np.array(RIG[name]["D"]),None,k,shape,cv2.CV_16SC2)
+
+TABLE = table_pose()
+
+cv2.setNumThreads(1)
+Z = np.array([0., 0., 1.])
+
+def direction(a):
+    return np.stack((np.cos(a), np.sin(a), a*0), -1)
+
+class Camera:
+    def __init__(self, obs, name):
+        self.name = name
+        self.rgb = obs["images"][name]
+        f = obs["frames"][name]
+        self.K = np.array(f["K"])
+        if any(RIG[name]["D"]):
+            maps=rectify(name,self.rgb.shape[:2][::-1],tuple(self.K.ravel()))
+            self.rgb=cv2.remap(self.rgb,*maps,cv2.INTER_LINEAR)
+        self.time = f["capture"]
+        t = np.linalg.solve(TABLE, f["T_base_camera"])
+        self.o, self.R = t[:3,3], t[:3,:3]
+        self.P = self.K @ self.R.T
+        self.h, self.w = self.rgb.shape[:2]
+
+    def project(self, p):
+        v = (p - self.o) @ self.P.T
+        return v[...,:2] / v[...,2:3]
+
+    def intersect(self, uv, z):
+        v = (uv-self.K[:2,2]) @ np.linalg.inv(self.P)[:,:2].T + self.R[:,2]
+        return self.o + v * ((z - self.o[2]) / v[...,2])[...,None]
+
+    def crop(self, p, pad):
+        uv = self.project(p).reshape(-1,2)
+        a,b = np.maximum(0,(uv.min(0)-pad).astype(int))
+        c,d = np.minimum([self.w,self.h],(uv.max(0)+pad+1).astype(int))
+        return self.rgb[b:max(b,d),a:max(a,c)], np.array([a,b])
+
+
+def cameras(obs):
+    return [Camera(obs,n) for n in obs["images"]]
+
+
+def lookup(img, uv):
+    return cv2.remap(img, np.asarray(uv, np.float32).reshape(uv.shape[0],-1,2),None,cv2.INTER_LINEAR).reshape(uv.shape[:-1])
+
+def grid(dx, dy, step):
+    g=np.mgrid[-dx:dx+.1*step:step, -dy:dy+.1*step:step]
+    return np.column_stack((g[0].ravel(),g[1].ravel(),np.zeros(g[0].size)))
+
+
+def warm(rgb):
+    r,g,b=cv2.split(rgb.astype("f"))
+    return np.clip(np.minimum(r-b,1.4*(g-b))/35,0,1)
+
+
+def crown(views):
+    # Profile of the bare tapered leader and its gold collar, seen end to end.
+    candidates = grid(.035,.008,.001)+[-.272,-.012,.596]
+    scores=[]
+    for c in views:
+        v,off=c.crop(candidates[::8],145)
+        if not v.size:continue
+        a=np.arctan2(c.o[1]+.012,c.o[0]+.272)+np.pi/2
+        z=np.arange(.002,.044,.002)
+        contour=(.0135-.14*z)[:,None]*direction(a)
+        outline=np.concatenate([Z*z[:,None]+s*contour for s in [-1,1]])
+        inside=outline*[.6,.6,1]
+        outside=outline*[1.45,1.45,1]
+        gold=warm(v)
+        edges=cv2.GaussianBlur(cv2.Canny(v,30,65).astype("f")/110,(5,5),.95)
+        uv=lambda d:c.project(candidates[:,None,:]+d)-off
+        scores.append((lookup(gold,uv(inside))-lookup(gold,uv(outside))+lookup(edges,uv(outline))).mean(1))
+    return candidates[np.argmax(np.sum(scores,axis=0))]
+
+
+def star_heat(views):
+    # Several separated height slices of the same upright object must agree.
+    p=grid(.26,.205,.005)+[.33,0,0]
+    scores=[]
+    for c in views:
+        img,off=c.crop(np.concatenate([p[::20],p[::20]+.2*Z]),50)
+        if not img.size:continue
+        textured=cv2.Canny(img,35,85).astype("f")/255
+        heat=cv2.blur(textured+warm(img)*.35,(14,14))
+        h=lookup(heat,c.project(p[:,None]+np.arange(.01,.20,.01)[:,None]*Z)-off)
+        scores.append(h.mean(1)+np.minimum.reduce([h[:,:5].mean(1),h[:,-4:].mean(1),h[:,6:13].mean(1)]))
+    return p,np.sum(scores,0)
+
+
+def star_mesh():
+    t=np.arange(10)*np.pi/5
+    r=np.where(np.arange(10)%2,.44,1)
+    xz=np.stack([r*.07886*np.sin(t),.108+r*.093*np.cos(t)],1)
+    t=np.linspace(0,1,16,endpoint=False)
+    edge=(xz[:,None,:]*(1-t[:,None])+np.roll(xz,1,axis=0)[:,None,:]*t[:,None]).reshape(-1,2)
+    return edge
+
+OUTLINE=star_mesh()
+
+
+def star_maps(views, p):
+    maps=[]
+    for c in views:
+        img,off=c.crop(np.vstack([p,p+.20*Z]),250)
+        if not img.size: continue
+        e=cv2.Canny(img,42,90).astype("f")/255
+        m=warm(img)
+        maps.append((c,off,cv2.GaussianBlur(e+.25*m,(7,7),1.25),cv2.blur(e+.26*m,(15,15))))
+    return maps
+
+
+def star_score(maps, poses, coarse):
+    a=poses[:,2];p=poses[:,None]*[1,1,0]
+    points=OUTLINE[::4 if coarse else 1]
+    outline=p+direction(a)[:,None]*points[:,0,None]+Z*points[:,1,None]
+    total=0
+    for c,off,edge,heat in maps:
+        ring=p+direction(np.arctan2(c.o[1]-p[0,0,1],c.o[0]-p[0,0,0])+np.arange(0,6.27,.23))*.021+.002*Z
+        uv=c.project(outline)-off
+        m=heat if coarse else edge
+        shell=lookup(m,uv)
+        body=lookup(m,c.project(p+(outline-p)*[.73,.73,1])-off)
+        outer=lookup(heat,c.project(p+(outline-p-.108*Z)*1.20+.108*Z)-off)
+        total=total+shell.mean(1)+.47*body.mean(1)-.62*outer.mean(1)+.72*lookup(m,c.project(ring)-off).mean(1)
+    return total
+
+def find_star(views):
+    x,s=star_heat(views)
+    q=x[np.argmax(s)]
+    maps=star_maps(views,q)
+    for w,step,span,da in [(.02,.01,1.56,.13),(.010,.005,.24,.08),(.005,.0025,.12,.04),(.002,.001,.04,.02)]:
+        angles=np.arange(-span,span+.5*da,da)
+        poses=(q+grid(w,w,step)[:,None]+angles[:,None]*Z).reshape(-1,3)
+        q=poses[star_score(maps,poses,step>.003).argmax()]
+    return q*[1,1,0]+[.0015,0,.108],q[2]

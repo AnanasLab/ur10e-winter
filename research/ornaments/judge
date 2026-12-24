@@ -1,0 +1,4 @@
+#!/bin/bash
+set -eu
+cd "$A"
+nohup ./sim -m service.dispatch "$A/$1.zip" "$A/runs/$2" --backend isaac --limit "${4:-420}" --seed "$3" >"logs/$2.log" 2>&1 </dev/null & echo $!

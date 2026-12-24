@@ -1,0 +1,4 @@
+ornaments 0 {'ball0': ['cap_not_docked'], 'ball1': ['cap_not_docked'], 'ball2': ['cap_not_docked'], 'ball3': ['cap_not_docked'], 'ball4': ['cap_not_docked'], 'ball5': ['cap_not_docked'], 'ball6': ['cap_not_docked'], 'ball7': ['cap_not_docked'], 'ball8': ['cap_not_docked'], 'ball9': ['cap_not_docked']}
+ornaments_placed 10 {}
+snowmen 0 {'base0': ['incomplete'], 'base1': ['incomplete'], 'base2': ['incomplete'], 'base3': ['incomplete'], 'base4': ['incomplete']}
+snowmen_placed 5 {}

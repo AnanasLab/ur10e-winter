@@ -1,0 +1,72 @@
+{
+  "start": 0.0,
+  "end": 4.016,
+  "run": null,
+  "elapsed_s": 2.374259219999658,
+  "encoder": "h264_nvenc",
+  "status": "complete",
+  "quality": 28,
+  "source": "simulation",
+  "missing_cameras": [],
+  "jobs": 2,
+  "threads": 2,
+  "nominal_fps": 15,
+  "streams": [
+    {
+      "camera": "wrist",
+      "frames": 55,
+      "first": 0.0,
+      "last": 3.88,
+      "png_bytes": 62011110,
+      "mp4_bytes": 173012,
+      "elapsed": 0.8661682269994344,
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "duration": "3.666667",
+      "nb_frames": "55"
+    },
+    {
+      "camera": "left",
+      "frames": 55,
+      "first": 0.0,
+      "last": 3.88,
+      "png_bytes": 79980693,
+      "mp4_bytes": 245844,
+      "elapsed": 0.8677151499996398,
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 800,
+      "duration": "3.666667",
+      "nb_frames": "55"
+    },
+    {
+      "camera": "right",
+      "frames": 55,
+      "first": 0.0,
+      "last": 3.88,
+      "png_bytes": 60396040,
+      "mp4_bytes": 188276,
+      "elapsed": 0.8090883170007146,
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 800,
+      "duration": "3.666667",
+      "nb_frames": "55"
+    },
+    {
+      "camera": "shoulder_down",
+      "frames": 55,
+      "first": 0.0,
+      "last": 3.88,
+      "png_bytes": 133176944,
+      "mp4_bytes": 406960,
+      "elapsed": 1.074780159000511,
+      "codec_name": "h264",
+      "width": 1920,
+      "height": 1080,
+      "duration": "3.666667",
+      "nb_frames": "55"
+    }
+  ]
+}

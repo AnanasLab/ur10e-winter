@@ -1,0 +1,375 @@
+{
+  "backend": "isaac",
+  "ranked": false,
+  "task": "tree",
+  "team": "FirLane",
+  "archive": "FirLane.zip",
+  "sha256": "b87bfec294980c438ef55f34e241948f62910d3ed1d0dab94c838baba75a5cdd",
+  "limit_s": 420,
+  "score_radius_mm": 150,
+  "center_height_mm": [
+    0,
+    120
+  ],
+  "dt_s": 0.008,
+  "holdout_sha256": "c280694c3720c848decf2ebf2d15982c3ca28f7fb2bf7855c3500ccb19e7f7ef",
+  "statistics": {
+    "episodes": 8,
+    "points": 27,
+    "possible": 56,
+    "mean": 3.375,
+    "median": 3.0,
+    "minimum": 2,
+    "maximum": 5,
+    "histogram": {
+      "2": 1,
+      "3": 4,
+      "4": 2,
+      "5": 1
+    },
+    "completed": 0,
+    "falls": 0,
+    "max_tilt_deg": 1.413083919318551,
+    "stop_s": {
+      "mean": 244.692,
+      "min": 165.072,
+      "max": 367.472
+    },
+    "status": {
+      "finished": 8
+    },
+    "commands": {
+      "succeeded": 59
+    },
+    "reasons": {
+      "outside": 29
+    }
+  },
+  "episodes": [
+    {
+      "status": "finished",
+      "score": 4,
+      "maximum": 7,
+      "counted": [
+        "gift3",
+        "gift4",
+        "gift6",
+        "gift7"
+      ],
+      "outcome": "partial",
+      "success": false,
+      "stop_tick": 34258,
+      "seed": 1050840,
+      "reasons": {
+        "gift1": [
+          "outside"
+        ],
+        "gift2": [
+          "outside"
+        ],
+        "gift3": [],
+        "gift4": [],
+        "gift5": [
+          "outside"
+        ],
+        "gift6": [],
+        "gift7": []
+      },
+      "tree_fell_s": null,
+      "max_tree_tilt_deg": 1.1721423438194747,
+      "stop_s": 274.064,
+      "commands": {
+        "succeeded": 8
+      },
+      "evidence": {
+        "runs/final_1050840/summary.json": "779db3225b16bf679ed40fc73fc1d166a3e6ec07ecca800c65315639cc9a35a4",
+        "runs/final_1050840/0/result.json": "abb2380a6d57eac5b099bbc7553c02f3d260caec2841fbd59743a031540bc8d8"
+      }
+    },
+    {
+      "status": "finished",
+      "score": 4,
+      "maximum": 7,
+      "counted": [
+        "gift1",
+        "gift2",
+        "gift4",
+        "gift6"
+      ],
+      "outcome": "partial",
+      "success": false,
+      "stop_tick": 31434,
+      "seed": 536883,
+      "reasons": {
+        "gift1": [],
+        "gift2": [],
+        "gift3": [
+          "outside"
+        ],
+        "gift4": [],
+        "gift5": [
+          "outside"
+        ],
+        "gift6": [],
+        "gift7": [
+          "outside"
+        ]
+      },
+      "tree_fell_s": null,
+      "max_tree_tilt_deg": 1.144246797090177,
+      "stop_s": 251.472,
+      "commands": {
+        "succeeded": 7
+      },
+      "evidence": {
+        "runs/final_536883/summary.json": "79746ec4089cfa651351b8c2b95475f58434328f037a2435ebe0ef8803d1a902",
+        "runs/final_536883/0/result.json": "fda4d6386e06ed1405b46dc5a1ffdb3898d70bfa16987ebf9a29deed8524e768"
+      }
+    },
+    {
+      "status": "finished",
+      "score": 3,
+      "maximum": 7,
+      "counted": [
+        "gift1",
+        "gift5",
+        "gift7"
+      ],
+      "outcome": "partial",
+      "success": false,
+      "stop_tick": 29722,
+      "seed": 4497879,
+      "reasons": {
+        "gift1": [],
+        "gift2": [
+          "outside"
+        ],
+        "gift3": [
+          "outside"
+        ],
+        "gift4": [
+          "outside"
+        ],
+        "gift5": [],
+        "gift6": [
+          "outside"
+        ],
+        "gift7": []
+      },
+      "tree_fell_s": null,
+      "max_tree_tilt_deg": 1.1910267809007817,
+      "stop_s": 237.776,
+      "commands": {
+        "succeeded": 7
+      },
+      "evidence": {
+        "runs/final_4497879/summary.json": "3490b31833452233b90d08641d5f128d43cbada7304a5c739a7198d16a2c3a8c",
+        "runs/final_4497879/0/result.json": "949a547c95c07e39faa39d1e3324e488d4662a97ac3779c166e7b888aa4477c5"
+      }
+    },
+    {
+      "status": "finished",
+      "score": 2,
+      "maximum": 7,
+      "counted": [
+        "gift2",
+        "gift4"
+      ],
+      "outcome": "partial",
+      "success": false,
+      "stop_tick": 22905,
+      "seed": 8349297,
+      "reasons": {
+        "gift1": [
+          "outside"
+        ],
+        "gift2": [],
+        "gift3": [
+          "outside"
+        ],
+        "gift4": [],
+        "gift5": [
+          "outside"
+        ],
+        "gift6": [
+          "outside"
+        ],
+        "gift7": [
+          "outside"
+        ]
+      },
+      "tree_fell_s": null,
+      "max_tree_tilt_deg": 1.1382693687711525,
+      "stop_s": 183.24,
+      "commands": {
+        "succeeded": 6
+      },
+      "evidence": {
+        "runs/final_8349297/summary.json": "2561aa73d790005694719657b3b2ba984188936671bc299c1bed6e4f00fe56ef",
+        "runs/final_8349297/0/result.json": "e24b22c8f04a4541c018c81e07c11b8e5c649028bd4e7bfcd038fa8e27fcdf0d"
+      }
+    },
+    {
+      "status": "finished",
+      "score": 3,
+      "maximum": 7,
+      "counted": [
+        "gift4",
+        "gift5",
+        "gift6"
+      ],
+      "outcome": "partial",
+      "success": false,
+      "stop_tick": 38905,
+      "seed": 4768011,
+      "reasons": {
+        "gift1": [
+          "outside"
+        ],
+        "gift2": [
+          "outside"
+        ],
+        "gift3": [
+          "outside"
+        ],
+        "gift4": [],
+        "gift5": [],
+        "gift6": [],
+        "gift7": [
+          "outside"
+        ]
+      },
+      "tree_fell_s": null,
+      "max_tree_tilt_deg": 1.1393386472773093,
+      "stop_s": 311.24,
+      "commands": {
+        "succeeded": 9
+      },
+      "evidence": {
+        "runs/final_4768011/summary.json": "cdef967cee8f7dd239519ccd511457d85e920e8d20716a9ff0d78fc2994c030d",
+        "runs/final_4768011/0/result.json": "a5656e67d03a0d544bf681b211e9b123ddf34f3b1ee7266ae96620545fc0faa6"
+      }
+    },
+    {
+      "status": "finished",
+      "score": 5,
+      "maximum": 7,
+      "counted": [
+        "gift1",
+        "gift2",
+        "gift4",
+        "gift5",
+        "gift6"
+      ],
+      "outcome": "partial",
+      "success": false,
+      "stop_tick": 45934,
+      "seed": 1570868,
+      "reasons": {
+        "gift1": [],
+        "gift2": [],
+        "gift3": [
+          "outside"
+        ],
+        "gift4": [],
+        "gift5": [],
+        "gift6": [],
+        "gift7": [
+          "outside"
+        ]
+      },
+      "tree_fell_s": null,
+      "max_tree_tilt_deg": 1.413083919318551,
+      "stop_s": 367.472,
+      "commands": {
+        "succeeded": 10
+      },
+      "evidence": {
+        "runs/final_1570868/summary.json": "9b7ac5dd4f1a398918e543f92cd81475a1a8273e3e79e410c5bbb0854c94b706",
+        "runs/final_1570868/0/result.json": "e80633cb2a58912ad096355f1be0d2cde4dde8f07d5deba4e797c01d93caf6ab"
+      }
+    },
+    {
+      "status": "finished",
+      "score": 3,
+      "maximum": 7,
+      "counted": [
+        "gift1",
+        "gift3",
+        "gift7"
+      ],
+      "outcome": "partial",
+      "success": false,
+      "stop_tick": 20900,
+      "seed": 2927561,
+      "reasons": {
+        "gift1": [],
+        "gift2": [
+          "outside"
+        ],
+        "gift3": [],
+        "gift4": [
+          "outside"
+        ],
+        "gift5": [
+          "outside"
+        ],
+        "gift6": [
+          "outside"
+        ],
+        "gift7": []
+      },
+      "tree_fell_s": null,
+      "max_tree_tilt_deg": 1.1364575451657417,
+      "stop_s": 167.2,
+      "commands": {
+        "succeeded": 6
+      },
+      "evidence": {
+        "runs/final_2927561/summary.json": "14105246cccd9da537006780c689ff351665c8cb04343809fe7e8357a78ebba7",
+        "runs/final_2927561/0/result.json": "6648f9a997ed9af4984eb341af6385baec4e17c9000be428ecda88977919cbd9"
+      }
+    },
+    {
+      "status": "finished",
+      "score": 3,
+      "maximum": 7,
+      "counted": [
+        "gift1",
+        "gift4",
+        "gift5"
+      ],
+      "outcome": "partial",
+      "success": false,
+      "stop_tick": 20634,
+      "seed": 2042707,
+      "reasons": {
+        "gift1": [],
+        "gift2": [
+          "outside"
+        ],
+        "gift3": [
+          "outside"
+        ],
+        "gift4": [],
+        "gift5": [],
+        "gift6": [
+          "outside"
+        ],
+        "gift7": [
+          "outside"
+        ]
+      },
+      "tree_fell_s": null,
+      "max_tree_tilt_deg": 1.1488358075029967,
+      "stop_s": 165.072,
+      "commands": {
+        "succeeded": 6
+      },
+      "evidence": {
+        "runs/final_2042707/summary.json": "d91e371a74fdb193fbd4c9bbee7c53f87036a7dc8cc39358ffc0a1ebb182ba1b",
+        "runs/final_2042707/0/result.json": "0397e1947ffd416d23fb6972cc430894a200ba671c46e995c5a12de0e232c293"
+      }
+    }
+  ]
+}

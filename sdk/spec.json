@@ -1,0 +1,141 @@
+{
+  "units": {
+    "position": "m",
+    "angle": "rad",
+    "time": "s",
+    "pixel": "RGB uint8 HWC"
+  },
+  "base": "UR base, column transforms; T_base_camera maps optical to base",
+  "tasks": [
+    "tree",
+    "ornaments",
+    "snowmen"
+  ],
+  "clock": {
+    "controller_hz": 125,
+    "physics_hz": 500,
+    "observation_hz": 5,
+    "deadline_s": 0.25,
+    "limit_s": 420
+  },
+  "gripper": {
+    "type": "Robotiq 2F-140",
+    "opening_m": [
+      0,
+      0.14
+    ],
+    "tcp_offset_tool_m": [
+      0,
+      0,
+      0.2405
+    ],
+    "pad_size_m": [
+      0.027,
+      0.065,
+      0.0075
+    ]
+  },
+  "cad": {
+    "snowmen": {
+      "pin_height_m": 0.01,
+      "bore_radius_m": 0.00465,
+      "bore_depth_m": 0.01175,
+      "seats_m": {
+        "base": 0.044,
+        "scarf": 0.042
+      },
+      "bore_tip_radius_m": 0.0007,
+      "bore_taper_start_m": 0.0078,
+      "pin_radius_m": 0.004
+    },
+    "noel": {
+      "discs_m": [
+        0.008,
+        0.002
+      ],
+      "cover_m": 0.00044,
+      "cap_m": 0.00788,
+      "rim_m": 0.0066,
+      "pivot_m": 0.03,
+      "hanger_radius_m": 0.009
+    }
+  },
+  "variable": {
+    "ornament_diameter_m": [
+      0.05,
+      0.08
+    ],
+    "ornament_step_m": 0.005,
+    "tree_pose": "estimate from images",
+    "hanger_poses": "estimate from images",
+    "gift_sizes": {
+      "envelope_m": [
+        [
+          0.05,
+          0.19
+        ],
+        [
+          0.04,
+          0.12
+        ],
+        [
+          0.025,
+          0.099
+        ]
+      ],
+      "long_box_m": [
+        [
+          0.16,
+          0.19
+        ],
+        [
+          0.07,
+          0.09
+        ],
+        [
+          0.03,
+          0.06
+        ]
+      ]
+    },
+    "snow_meshes": [
+      "base",
+      "scarf",
+      "hat",
+      "pompom",
+      "earmuffs"
+    ]
+  },
+  "estimates": {
+    "gift_tree_extent_m": [
+      0.393,
+      0.394,
+      0.503
+    ],
+    "ornament_tree_height_m": 0.51,
+    "right_optical_profile": "17 Dec fit, 19 Dec relative image validation; no absolute accuracy guarantee",
+    "star": {
+      "width_m": 0.15,
+      "height_m": 0.201,
+      "socket_radius_m": 0.021,
+      "socket_depth_m": 0.055
+    },
+    "bare_magnet_N": 3.35
+  },
+  "rules": {
+    "gift_radius_m": 0.15,
+    "gift_height_m": [
+      0,
+      0.12
+    ],
+    "star_tilt_deg": 20,
+    "star_points": 3,
+    "ball_points": 1,
+    "final_observation_s": {
+      "ornaments": 2,
+      "snowmen": 2,
+      "tree": 2
+    },
+    "snow_pin_test_depth_m": 0.011
+  }
+}

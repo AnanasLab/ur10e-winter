@@ -1,0 +1,19 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")"
+base="$(cd .. && pwd)"
+if [ "$(uname)" = Darwin ]; then
+    scene="${SORBONNE_SCENE:-$PWD/scene}"
+    py="${SORBONNE_PYTHON:-$HOME/projects/so-arm101/.venv/bin/python}"
+    export MUJOCO_GL=disable
+else
+    scene="${SORBONNE_SCENE:-$PWD/scene}"
+    py="${SORBONNE_PYTHON:-$base/.venv/bin/python}"
+    export MUJOCO_GL=egl
+fi
+export PYTHONPATH="$PWD:$scene"
+export OPENBLAS_NUM_THREADS=1
+if [ ! -e sorbonne_control/guard.so ] || [ sorbonne_control/guard.cpp -nt sorbonne_control/guard.so ]; then
+    bash sorbonne_control/compile.sh "$py"
+fi
+exec "$py" "$@"

@@ -1,0 +1,6 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")"
+S=$PWD
+./py -m service.projects "$S/project" "$S/$1.zip" --task snowmen --team 'Frost Workshop' --mode async --entry agent.py:run
+./py "$S/lab/preflight.py" "$S/$1.zip"

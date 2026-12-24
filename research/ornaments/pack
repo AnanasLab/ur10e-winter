@@ -1,0 +1,4 @@
+#!/bin/bash
+set -eu
+cd "$W"
+./run -m service.projects "$A/code" "$A/$1.zip" --team Fir --task ornaments --entry agent.py:policy --cameras wrist shoulder_down left right
