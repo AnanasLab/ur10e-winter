@@ -1,25 +1,18 @@
-# Winter · UR10e
+# Winter · Хакатон на UR10e
 
-Хакатон Winter состоялся. Участники разработали и отладили решения в Isaac Sim, а затем запустили их на физическом UR10e с захватом Robotiq 2F-140.
+Участники хакатона Winter отлаживали решения в Isaac Sim, а затем запускали их на физическом UR10e. В попытке №35 робот собирает снеговика. Сначала захват совмещает туловище с основанием, затем устанавливает голову.
 
-В задаче «Подарки под ёлку» робот в трёх попытках уложил в зачётную зону **по два подарка**. В задаче «Сборка снеговиков» он **собрал одного снеговика**. Во всех четырёх случаях на стенде работала та же версия решения, которую до этого проверили в симуляции. У каждого пакета совпала контрольная сумма SHA-256 в обоих запусках.
+<p align="center"><a href="https://github.com/AnanasLab/ur10e-winter/releases/download/gallery-v1/snowman-35.mp4"><img src="media/demo.gif" alt="Запись с камеры стенда · два фрагмента попытки №35"></a><br><sub>Запись с камеры стенда · два фрагмента попытки №35</sub></p>
 
-[Обезличенный протокол запусков на UR10e](HACKATHON.md) содержит результаты участников. Контрольные серии агентов AnanasLab в Isaac Sim приведены отдельно.
+**[Сборка снеговика · 24 с · ×4](https://github.com/AnanasLab/ur10e-winter/releases/download/gallery-v1/snowman-35.mp4)** · [Видеогалерея](GALLERY.md)
 
+## Результаты участников на стенде
 
-## Контрольные серии AnanasLab в Isaac Sim
-
-<!-- film-start -->
-<p align="center"><a href="https://github.com/AnanasLab/ur10e-winter/releases/download/gallery-v1/ornaments-4x.mp4"><img src="media/demo.gif" alt="Игрушки на ёлку · ускоренный повтор ×4"></a><br><sub>Игрушки на ёлку · ускоренный повтор ×4</sub></p>
-
-**[▶ Скачать демо](https://github.com/AnanasLab/ur10e-winter/releases/download/gallery-v1/ornaments-4x.mp4)** &nbsp; · &nbsp; **[Галерея · 28 видео](GALLERY.md)** &nbsp; · &nbsp; [Все файлы](https://github.com/AnanasLab/ur10e-winter/releases/tag/gallery-v1)
-
-<sub>ANANASLAB &nbsp; / &nbsp; UR10e</sub> &nbsp; [Цифровой двойник](https://github.com/AnanasLab/ur10e-sim) &nbsp; · &nbsp; [Шахматы](https://github.com/AnanasLab/ur10e-chess) &nbsp; · &nbsp; [Настольный теннис](https://github.com/AnanasLab/ur10e-pingpong)
-<!-- film-end -->
-
-Робот с захватом Robotiq 2F-140 собирает снеговиков, вешает игрушки и укладывает подарки под ёлку. В этом репозитории собраны платформа хакатона, симулятор, судья, кабинет команд и решения AnanasLab. Для каждого сценария можно изучить исходники, открыть разбор попыток и проверить пакет агента.
+В трёх попытках робот уложил под ёлку **по два подарка**. Ещё в одной попытке судья засчитал **одного снеговика**. Во всех четырёх случаях совпали контрольные суммы программы на стенде и в более раннем запуске в симуляторе. [Обезличенный протокол](HACKATHON.md) описывает эти результаты отдельно от видеоподборки.
 
 [Регламент](QUEUE.md) · [SDK](PLATFORM.md) · [Управление](CONTROL_API.md) · [WinterDesk](DESK.md) · [Установка](WINTER.md) · [Стенд](STAND.md)
+
+## Контрольные серии AnanasLab в Isaac Sim
 
 | Подарки под ёлку | Игрушки на ёлку | Сборка снеговиков |
 |:---:|:---:|:---:|
@@ -103,3 +96,7 @@ out=$(mktemp -d)
 ## Настройка путей
 
 В открытой версии `robot-lab`, `/home/robot` и `/Users/user` служат примерами. Укажите собственные пути и псевдонимы в локальной конфигурации. Офлайн-проверки не требуют доступа к стенду. Переменная `UR10E_HOST` задаёт адрес контроллера для драйвера стенда. По умолчанию указан неразрешимый домен `ur10e.invalid`.
+
+---
+
+<sub>ANANASLAB &nbsp; / &nbsp; UR10e</sub> &nbsp; [Цифровой двойник](https://github.com/AnanasLab/ur10e-sim) &nbsp; · &nbsp; [Шахматы](https://github.com/AnanasLab/ur10e-chess) &nbsp; · &nbsp; [Настольный теннис](https://github.com/AnanasLab/ur10e-pingpong)
